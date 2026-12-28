@@ -103,6 +103,20 @@ def collect(files: dict[str, dict], area: str, folder: str) -> list[Entry]:
     return list(entries.values())
 
 
+def share(base: dict[str, dict], menu: dict[str, dict]) -> None:
+    """Uses the files of a version for the ones that have the same code."""
+    for version, data in list(base.items()):
+        for other in data.get("same_in", []):
+            where = f"base/offsets/{version}.json: same_in"
+            if not VERSION.fullmatch(other):
+                raise OffsetsError(f"{where}: {other!r} is not a game version")
+            if other in base:
+                raise OffsetsError(f"{where}: {other} is already known")
+            base[other] = data
+            if version in menu:
+                menu[other] = menu[version]
+
+
 def read(base_dir: Path, menu_dir: Path) -> tuple[dict[str, dict], list[Entry], list[str]]:
     """Returns the base files, all entries in id order, and warnings."""
     base = load(base_dir)
@@ -116,6 +130,7 @@ def read(base_dir: Path, menu_dir: Path) -> tuple[dict[str, dict], list[Entry], 
         for key in ("title_ids", "image_base"):
             if not data.get(key):
                 raise OffsetsError(f"base/offsets/{version}.json: has no {key!r}")
+    share(base, menu)
 
     base_entries = collect(base, "ol", "base/offsets")
     menu_entries = collect(menu, "menu", "menu/offsets")

@@ -39,6 +39,19 @@ class GenOffsets(unittest.TestCase):
             self.read()
         self.assertIn(text, str(caught.exception))
 
+    def test_a_version_with_the_same_code(self):
+        self.write("base", "01.003.001", base_file(same_in=["01.003.002"]))
+        self.write("menu", "01.003.001", {"addresses": {"wanted": "0x500000"}})
+        base, entries, warnings = self.read()
+        self.assertEqual(warnings, [])
+        self.assertEqual(entries[1].value, {"01.003.001": 0x500000, "01.003.002": 0x500000})
+        self.assertIn('.version = "01.003.002"', gen_offsets.builds_header(base, entries))
+        self.write("base", "01.003.002", base_file())
+        self.assert_fails("base/offsets/01.003.001.json: same_in: 01.003.002 is already known")
+        (self.root / "base" / "01.003.002.json").unlink()
+        self.write("base", "01.003.001", base_file(same_in=["next"]))
+        self.assert_fails("'next' is not a game version")
+
     def test_names_and_numbers(self):
         self.write("base", "01.003.001", base_file(values={"size": 24}))
         self.write("menu", "01.003.001", {"addresses": {"wanted": "0x500000"}})

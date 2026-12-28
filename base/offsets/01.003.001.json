@@ -1,5 +1,6 @@
 {
   "title_ids": ["PPSA01547", "PPSA29660", "PPSA38500"],
+  "same_in": ["01.003.002"],
   "image_base": "0x400000",
 
   "natives": {

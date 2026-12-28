@@ -43,6 +43,9 @@ there, and items that list it in `needs` are greyed out. The base files must all
 
 ## Supporting another game version
 
+If its code is the same as in a version that is already here, list it under `"same_in"` in that file of
+`base/offsets/`. `make natives` then prints the same addresses for both. Otherwise:
+
 1. Copy the newest file in `base/offsets/` to one named after the version, and set `title_ids`.
 2. Run `make natives EBOOT=<decrypted eboot.bin of that version>`. It prints the address of every named
    native, for `base/` and `menu/`.

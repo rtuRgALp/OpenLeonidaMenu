@@ -79,7 +79,8 @@ TEST(knowsEachVersionWithoutItsCode) {
         fakeProcess.version.clear(); /* then the size of the code has to tell */
         const GameCheck guessed = checkGame();
         CHECK(guessed.state == GameState::Ready);
-        CHECK(guessed.game.build == &build);
+        /* Some versions have the same code, and then any of them will do. */
+        CHECK(guessed.game.build && std::ranges::equal(guessed.game.build->value, build.value));
     }
 }
 
